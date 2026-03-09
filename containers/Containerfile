@@ -1,0 +1,31 @@
+FROM fedora:41-minimal
+
+# Install required packages
+RUN microdnf install -y \
+    bash \
+    git \
+    tmux \
+    curl \
+    ca-certificates \
+    squid \
+    tar \
+    gzip \
+    && microdnf clean all
+
+# Create goose user
+RUN useradd -m -s /bin/bash goose && \
+    mkdir -p /home/goose/.config/goose /home/goose/.local/bin /workspace && \
+    chown -R goose:goose /home/goose /workspace
+
+# Copy entrypoint script
+COPY entrypoint-session.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/entrypoint-session.sh
+
+# Switch to goose user
+USER goose
+WORKDIR /workspace
+
+# Set up PATH
+ENV PATH="/home/goose/.local/bin:${PATH}"
+
+ENTRYPOINT ["/usr/local/bin/entrypoint-session.sh"]

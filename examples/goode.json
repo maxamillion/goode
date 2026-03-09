@@ -1,0 +1,25 @@
+{
+  "name": "my-project",
+  "workspace": ".",
+  "goose": {
+    "version": "latest",
+    "provider": "anthropic",
+    "model": "claude-sonnet-4",
+    "env_vars": {}
+  },
+  "network": {
+    "filter": true,
+    "allow_domains": [
+      "*.anthropic.com",
+      "github.com",
+      "*.github.com",
+      "pypi.org",
+      "*.pypi.org"
+    ]
+  },
+  "git": {
+    "sync": true,
+    "user_name": "Your Name",
+    "user_email": "your.email@example.com"
+  }
+}
