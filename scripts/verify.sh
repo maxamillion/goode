@@ -45,6 +45,16 @@ else
     exit 1
 fi
 
+# Check uv
+echo -n "Checking uv... "
+if command -v uv &> /dev/null; then
+    UV_VERSION=$(uv --version | awk '{print $2}')
+    echo -e "${GREEN}✓${NC} uv $UV_VERSION"
+else
+    echo -e "${RED}✗${NC} uv not found (optional but recommended)"
+    echo "  Install with: curl -LsSf https://astral.sh/uv/install.sh | sh"
+fi
+
 # Check goode installation
 echo -n "Checking goode installation... "
 if command -v goode &> /dev/null; then
@@ -53,7 +63,8 @@ if command -v goode &> /dev/null; then
 else
     echo -e "${RED}✗${NC} goode not found"
     echo ""
-    echo "Install with: pip install -e ."
+    echo "Install with: uv sync"
+    echo "Or using pip: pip install -e ."
     exit 1
 fi
 

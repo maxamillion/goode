@@ -18,6 +18,23 @@ A fully functional Python package with:
 
 ### 1. Install Dependencies
 
+#### Using uv (recommended - 10-100x faster)
+
+```bash
+cd /home/admiller/src/goode
+
+# Install uv if not already installed
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Install goode and all dependencies
+uv sync
+
+# Activate the virtual environment
+source .venv/bin/activate
+```
+
+#### Using pip (alternative)
+
 ```bash
 cd /home/admiller/src/goode
 
@@ -231,6 +248,24 @@ goode delete goode-dev
 ## Next Steps
 
 ### For Development
+
+#### Using uv (recommended)
+
+```bash
+# Install all dev dependencies
+uv sync --all-extras
+
+# Run tests
+make test
+
+# Run linter
+make lint
+
+# Run type checker
+make type-check
+```
+
+#### Using pip (alternative)
 
 ```bash
 # Install dev dependencies

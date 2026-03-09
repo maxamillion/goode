@@ -28,6 +28,25 @@ Goode is a port of [paude](https://github.com/bbrowning/paude) adapted for goose
 
 ## Installation
 
+### Recommended: Using uv (10-100x faster)
+
+```bash
+# Install uv (if not already installed)
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Clone and install
+git clone https://github.com/admiller/goode
+cd goode
+uv sync
+
+# Verify installation
+source .venv/bin/activate
+goode --version
+goode info
+```
+
+### Alternative: Using pip
+
 ```bash
 # From source
 git clone https://github.com/admiller/goode
@@ -38,6 +57,8 @@ pip install -e .
 goode --version
 goode info
 ```
+
+> **Note**: We recommend using `uv` for faster installations and better dependency management. See [UV_MIGRATION.md](UV_MIGRATION.md) for migration details.
 
 ## Quick Start
 
@@ -256,6 +277,24 @@ Volumes persist across container restarts, ensuring your work is never lost.
 See [goose documentation](https://github.com/block/goose) for complete list.
 
 ## Development
+
+### Using uv (recommended)
+
+```bash
+# Install all dependencies including dev extras
+uv sync --all-extras
+
+# Run tests
+pytest
+
+# Run linter
+ruff check src/
+
+# Run type checker
+mypy src/
+```
+
+### Using pip
 
 ```bash
 # Install development dependencies

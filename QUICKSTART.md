@@ -13,6 +13,26 @@ Before you begin, ensure you have:
 
 ## Step 1: Install Goode
 
+### Using uv (recommended - 10-100x faster)
+
+```bash
+# Install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Clone the repository
+git clone https://github.com/admiller/goode
+cd goode
+
+# Install goode with all dependencies
+uv sync
+
+# Verify installation
+source .venv/bin/activate
+goode --version
+```
+
+### Using pip (alternative)
+
 ```bash
 # Clone the repository
 git clone https://github.com/admiller/goode
