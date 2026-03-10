@@ -28,37 +28,53 @@ Goode is a port of [paude](https://github.com/bbrowning/paude) adapted for goose
 
 ## Installation
 
-### Recommended: Using uv (10-100x faster)
+### Recommended: Using uv tool install
 
 ```bash
 # Install uv (if not already installed)
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Clone and install
-git clone https://github.com/admiller/goode
-cd goode
-uv sync
+# Install goode globally (no clone needed)
+uv tool install git+https://github.com/admiller/goode
 
 # Verify installation
-source .venv/bin/activate
 goode --version
 goode info
 ```
 
-### Alternative: Using pip
+### From source
 
 ```bash
-# From source
 git clone https://github.com/admiller/goode
 cd goode
-pip install -e .
+
+# Install as a global tool
+uv tool install .
+
+# Or install in editable mode (for development/testing)
+uv tool install -e .
 
 # Verify installation
 goode --version
 goode info
 ```
 
-> **Note**: We recommend using `uv` for faster installations and better dependency management. See [UV_MIGRATION.md](UV_MIGRATION.md) for migration details.
+### Alternative: Using pip or pipx
+
+```bash
+# Using pipx (recommended pip alternative)
+pipx install git+https://github.com/admiller/goode
+
+# Using pip
+pip install git+https://github.com/admiller/goode
+
+# Or from a local clone
+git clone https://github.com/admiller/goode
+cd goode
+pip install .
+```
+
+> **Note**: We recommend `uv tool install` for isolated, globally accessible installations. See [UV_MIGRATION.md](UV_MIGRATION.md) for details.
 
 ## Quick Start
 
@@ -281,22 +297,30 @@ See [goose documentation](https://github.com/block/goose) for complete list.
 ### Using uv (recommended)
 
 ```bash
+# Clone the repository
+git clone https://github.com/admiller/goode
+cd goode
+
 # Install all dependencies including dev extras
 uv sync --all-extras
 
 # Run tests
-pytest
+uv run pytest
 
 # Run linter
-ruff check src/
+uv run ruff check src/
 
 # Run type checker
-mypy src/
+uv run mypy src/
 ```
 
 ### Using pip
 
 ```bash
+# Clone the repository
+git clone https://github.com/admiller/goode
+cd goode
+
 # Install development dependencies
 pip install -e ".[dev]"
 

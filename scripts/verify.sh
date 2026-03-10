@@ -63,8 +63,8 @@ if command -v goode &> /dev/null; then
 else
     echo -e "${RED}✗${NC} goode not found"
     echo ""
-    echo "Install with: uv sync"
-    echo "Or using pip: pip install -e ."
+    echo "Install with: uv tool install ."
+    echo "Or using pip: pip install ."
     exit 1
 fi
 

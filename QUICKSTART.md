@@ -19,27 +19,21 @@ Before you begin, ensure you have:
 # Install uv
 curl -LsSf https://astral.sh/uv/install.sh | sh
 
-# Clone the repository
-git clone https://github.com/admiller/goode
-cd goode
-
-# Install goode with all dependencies
-uv sync
+# Install goode globally (no clone needed)
+uv tool install git+https://github.com/admiller/goode
 
 # Verify installation
-source .venv/bin/activate
 goode --version
 ```
 
-### Using pip (alternative)
+### Using pip or pipx (alternative)
 
 ```bash
-# Clone the repository
-git clone https://github.com/admiller/goode
-cd goode
+# Using pipx (isolated install)
+pipx install git+https://github.com/admiller/goode
 
-# Install goode
-pip install -e .
+# Or using pip
+pip install git+https://github.com/admiller/goode
 
 # Verify installation
 goode --version

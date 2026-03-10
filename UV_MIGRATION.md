@@ -1,12 +1,13 @@
 # UV Migration Guide
 
-This guide helps you migrate from pip to uv for managing goode dependencies.
+This guide covers installing and managing goode using uv.
 
 ## Table of Contents
 
 - [Why uv?](#why-uv)
 - [Installation](#installation)
-- [Quick Migration](#quick-migration)
+- [End-User Installation](#end-user-installation)
+- [Developer Setup](#developer-setup)
 - [Command Reference](#command-reference)
 - [Troubleshooting](#troubleshooting)
 - [FAQ](#faq)
@@ -25,15 +26,10 @@ This guide helps you migrate from pip to uv for managing goode dependencies.
 - Reproducible builds via `uv.lock` file
 - Automatic Python version management
 
-### Developer Experience
-- Simplified workflow (`uv sync` vs `python -m venv && pip install`)
-- Built-in virtual environment management
-- Clear, actionable error messages
-
-### Best Practices
-- Lock file ensures everyone uses the same dependency versions
-- Aligns with modern Python packaging standards (PEP 517/518)
-- Used by major projects (Ruff, Pydantic, FastAPI)
+### Tool Installation
+- `uv tool install` provides isolated, globally accessible CLI tools
+- No virtual environment activation needed for end users
+- Similar to `pipx` but faster and integrated with the uv ecosystem
 
 ## Installation
 
@@ -49,100 +45,115 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-**Using pip:**
-```bash
-pip install uv
-```
-
-**Using pipx:**
-```bash
-pipx install uv
-```
-
 Verify installation:
 ```bash
 uv --version
 ```
 
-## Quick Migration
+## End-User Installation
 
-### For New Users
+For users who just want the `goode` CLI tool:
 
-If you're starting fresh:
+### Install from GitHub (no clone needed)
+
+```bash
+uv tool install git+https://github.com/admiller/goode
+```
+
+This installs `goode` into an isolated environment and adds it to your PATH globally. No virtual environment activation is needed.
+
+### Install from a local clone
+
+```bash
+git clone https://github.com/admiller/goode
+cd goode
+uv tool install .
+```
+
+### Verify and use
+
+```bash
+# Works anywhere - no activation needed
+goode --version
+goode info
+goode create my-project --workspace ~/code/my-project
+```
+
+### Update
+
+```bash
+uv tool upgrade goode
+```
+
+### Uninstall
+
+```bash
+uv tool uninstall goode
+```
+
+## Developer Setup
+
+For contributors who need dev dependencies (pytest, ruff, mypy):
 
 ```bash
 # Clone repository
 git clone https://github.com/admiller/goode
 cd goode
 
-# Install everything (creates .venv automatically)
-uv sync
+# Install all dependencies including dev extras
+uv sync --all-extras
 
-# Activate virtual environment
+# Run commands via uv run (no activation needed)
+uv run goode --version
+uv run pytest
+uv run ruff check src/
+uv run mypy src/
+
+# Or activate the virtual environment
 source .venv/bin/activate  # Linux/macOS
 .venv\Scripts\activate     # Windows
-
-# Use goode
-goode --version
-```
-
-### For Existing Users
-
-If you've been using pip:
-
-```bash
-# Navigate to your goode directory
-cd /path/to/goode
-
-# Remove old virtual environment (optional but recommended)
-rm -rf venv/ .venv/
-
-# Install with uv (creates new .venv)
-uv sync
-
-# Activate the new virtual environment
-source .venv/bin/activate  # Linux/macOS
-.venv\Scripts\activate     # Windows
-
-# Verify everything works
-goode --version
-goode info
 ```
 
 ## Command Reference
 
-### pip → uv Translation
+### pip -> uv Translation
 
 | Task | Old (pip) | New (uv) |
 |------|-----------|----------|
-| Install package | `pip install -e .` | `uv sync` or `uv pip install -e .` |
-| Install with dev | `pip install -e ".[dev]"` | `uv sync --all-extras` |
-| Update dependencies | `pip install --upgrade -e ".[dev]"` | `uv lock --upgrade && uv sync` |
-| Create venv | `python -m venv .venv` | Automatic with `uv sync` |
-| Activate venv | `source .venv/bin/activate` | Same (or use `uv run`) |
+| Install goode (user) | `pip install git+https://...` | `uv tool install git+https://...` |
+| Install goode (dev) | `pip install -e ".[dev]"` | `uv sync --all-extras` |
+| Uninstall | `pip uninstall goode` | `uv tool uninstall goode` |
+| Update | `pip install --upgrade ...` | `uv tool upgrade goode` |
+| Update deps (dev) | `pip install --upgrade -e ".[dev]"` | `uv lock --upgrade && uv sync` |
 | Run command in venv | `python script.py` | `uv run python script.py` |
 
 ### Common uv Commands
 
-#### Initial Setup
+#### End-User Workflow
 ```bash
-# Install all dependencies (creates .venv automatically)
-uv sync
+# Install goode globally
+uv tool install git+https://github.com/admiller/goode
 
-# Install only production dependencies
-uv sync --no-dev
+# Update to latest version
+uv tool upgrade goode
 
-# Install with all extras (dev, test, etc.)
-uv sync --all-extras
+# List installed tools
+uv tool list
+
+# Uninstall
+uv tool uninstall goode
 ```
 
 #### Development Workflow
 ```bash
+# Install with all extras (creates .venv automatically)
+uv sync --all-extras
+
 # Update lock file with latest compatible versions
 uv lock --upgrade
 
 # Sync after updating lock file
-uv sync
+uv sync --all-extras
 
 # Run commands without activating venv
 uv run goode --version
@@ -165,18 +176,6 @@ uv remove requests
 uv tree
 ```
 
-#### Python Version Management
-```bash
-# Install a specific Python version
-uv python install 3.11
-
-# List available Python versions
-uv python list
-
-# Use specific Python version for project
-uv python pin 3.11
-```
-
 ## Troubleshooting
 
 ### "No interpreter found for Python 3.11"
@@ -187,33 +186,22 @@ uv needs Python 3.11 available. Install it:
 uv python install 3.11
 ```
 
-Or use your system Python if it's 3.11+:
+### goode command not found after `uv tool install`
+
+Ensure uv's tool bin directory is on your PATH:
+
 ```bash
-uv sync --python /usr/bin/python3.11
+# Add to your shell profile (~/.bashrc, ~/.zshrc, etc.)
+export PATH="$HOME/.local/bin:$PATH"
 ```
+
+Then restart your shell or run `source ~/.bashrc`.
 
 ### "Package does not have an extra named 'all'"
 
 This is a warning about typer's extras. It's safe to ignore - all dependencies are still installed correctly.
 
-### Virtual Environment Not Activated
-
-uv creates `.venv/` automatically. Activate it:
-
-```bash
-# Linux/macOS
-source .venv/bin/activate
-
-# Windows
-.venv\Scripts\activate
-```
-
-Or use `uv run` to run commands without activation:
-```bash
-uv run goode --version
-```
-
-### Lock File Out of Sync
+### Lock File Out of Sync (developers)
 
 If you see "lock file is out of sync", regenerate it:
 
@@ -230,56 +218,36 @@ On Linux/macOS, if you get permission errors:
 # Don't use sudo with uv
 # Instead, ensure uv is in your PATH
 export PATH="$HOME/.local/bin:$PATH"
-
-# Then run normally
-uv sync
 ```
-
-### Slow First Run
-
-The first `uv sync` downloads and caches packages. Subsequent runs are much faster due to caching.
 
 ## FAQ
 
-### Do I need to uninstall pip?
+### What's the difference between `uv tool install` and `uv sync`?
 
-No! pip remains fully functional. uv and pip can coexist. The repository supports both:
-- Recommended: `uv sync`
-- Still works: `pip install -e .`
+- **`uv tool install`** — For end users. Installs goode into an isolated environment and makes the `goode` command globally available. No virtual environment activation needed.
+- **`uv sync`** — For developers. Creates a local `.venv/` with all dependencies (including dev tools like pytest and ruff). Used for development and testing.
 
-### What about my existing virtual environment?
+### Why not `uvx`?
 
-uv creates its own `.venv/` directory. You can:
-1. Delete your old venv: `rm -rf venv/`
-2. Keep both (they don't conflict)
+`uvx` runs tools ephemerally (downloads, runs, discards). Since goode is a persistent CLI tool used repeatedly for session management, `uv tool install` is the right choice. Use `uvx` for one-off tools like `uvx ruff check .`.
 
-### Is the lock file required?
+### Do I need to clone the repo to install?
 
-For applications like goode, **yes**. The `uv.lock` file ensures:
-- Reproducible installations across all machines
-- Same dependency versions for all developers
-- Faster resolution (dependencies already resolved)
-
-The lock file is committed to git (not in `.gitignore`).
-
-### How do I update dependencies?
-
-Update to latest compatible versions:
-
+No! End users can install directly:
 ```bash
-uv lock --upgrade
-uv sync
+uv tool install git+https://github.com/admiller/goode
 ```
 
-Update a specific package:
+Cloning is only needed for development.
 
-```bash
-uv add requests --upgrade
-```
+### Do I need to activate a virtual environment?
 
-### Can I still use pip for other projects?
+- **End users** (`uv tool install`): No. The `goode` command is added to PATH globally.
+- **Developers** (`uv sync`): Either activate `.venv` or prefix commands with `uv run`.
 
-Absolutely! uv is project-specific. Other projects continue using pip normally.
+### Is the lock file still needed?
+
+Yes, for the developer workflow. `uv.lock` ensures reproducible dev environments. It's not used by `uv tool install` (which resolves dependencies fresh).
 
 ### Does this change the container environment?
 
@@ -287,7 +255,7 @@ No. The Podman containers download goose binary directly at runtime. They don't 
 
 ### What about CI/CD?
 
-When you set up CI/CD, use uv for faster builds:
+Use uv for faster builds:
 
 ```yaml
 # GitHub Actions example
@@ -301,20 +269,29 @@ When you set up CI/CD, use uv for faster builds:
   run: uv run pytest
 ```
 
-### Where is the virtual environment?
+### Can I still use pip?
 
-uv creates `.venv/` in the project root. It's in `.gitignore` so it won't be committed.
-
-### How do I switch back to pip?
-
-Simply use pip commands. The `pyproject.toml` works with both:
+Yes. The `pyproject.toml` works with both:
 
 ```bash
-pip install -e .
-pip install -e ".[dev]"
+pip install git+https://github.com/admiller/goode
+pip install -e ".[dev]"  # for development
 ```
 
-Both tools use the same `pyproject.toml` configuration.
+## Migration Checklist
+
+### For end users (from pip)
+- [ ] Install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- [ ] Install goode: `uv tool install git+https://github.com/admiller/goode`
+- [ ] Verify: `goode --version`
+- [ ] Remove old venv (if any): `rm -rf venv/ .venv/`
+
+### For developers (from pip)
+- [ ] Install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
+- [ ] Navigate to repo: `cd /path/to/goode`
+- [ ] Remove old venv: `rm -rf venv/ .venv/`
+- [ ] Install: `uv sync --all-extras`
+- [ ] Test: `uv run pytest`
 
 ## Additional Resources
 
@@ -322,25 +299,3 @@ Both tools use the same `pyproject.toml` configuration.
 - **uv GitHub**: https://github.com/astral-sh/uv
 - **goode README**: [README.md](README.md)
 - **Quick Start**: [QUICKSTART.md](QUICKSTART.md)
-
-## Migration Checklist
-
-- [ ] Install uv: `curl -LsSf https://astral.sh/uv/install.sh | sh`
-- [ ] Remove old venv (optional): `rm -rf venv/ .venv/`
-- [ ] Install dependencies: `uv sync --all-extras`
-- [ ] Activate environment: `source .venv/bin/activate`
-- [ ] Test installation: `goode --version`
-- [ ] Run tests: `pytest`
-- [ ] Update your workflow (Makefile, scripts, docs)
-
-## Getting Help
-
-If you encounter issues not covered here:
-
-1. Check [Troubleshooting](#troubleshooting) section
-2. Read the [uv documentation](https://docs.astral.sh/uv/)
-3. Report issues at https://github.com/admiller/goode/issues
-
----
-
-**Welcome to faster, more reliable Python dependency management!** 🚀

@@ -1,11 +1,12 @@
-.PHONY: help setup install install-dev test lint format type-check clean build image lock update
+.PHONY: help setup install install-dev uninstall test lint format type-check clean build image lock update
 
 help:
 	@echo "Goode Development Commands"
 	@echo ""
-	@echo "  make setup          Setup using uv (recommended)"
-	@echo "  make install        Install goode (using pip)"
-	@echo "  make install-dev    Install with dev dependencies (using pip)"
+	@echo "  make install        Install goode as a global CLI tool (uv tool install)"
+	@echo "  make uninstall      Uninstall goode global CLI tool"
+	@echo "  make setup          Setup dev environment with all extras (uv sync)"
+	@echo "  make install-dev    Alias for setup"
 	@echo "  make test           Run tests"
 	@echo "  make lint           Run linter"
 	@echo "  make format         Format code"
@@ -16,14 +17,19 @@ help:
 	@echo "  make lock           Update uv.lock file"
 	@echo "  make update         Update dependencies and sync"
 
+install:
+	@command -v uv >/dev/null 2>&1 || (echo "uv not found. Install from https://astral.sh/uv" && exit 1)
+	uv tool install .
+
+uninstall:
+	uv tool uninstall goode
+
 setup:
 	@command -v uv >/dev/null 2>&1 || (echo "uv not found. Install from https://astral.sh/uv" && exit 1)
 	uv sync --all-extras
 
-install:
-	uv sync --no-dev
-
 install-dev:
+	@command -v uv >/dev/null 2>&1 || (echo "uv not found. Install from https://astral.sh/uv" && exit 1)
 	uv sync --all-extras
 
 lock:
